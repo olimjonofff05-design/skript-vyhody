@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="uz-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чиқиш аризалари: скрипт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm institutional handbook for operators, warm in the quotes, exact in the rules.
+IDEA: a bank's internal service standard, with the red/green vocabulary table the team already uses.
+PICTURE: a queue strip: Nov 2025 entries, 13 months, Dec 2026 maturities, paid in order of application.
+COLOUR and TYPE: deep navy strip, white paper, green for "say", red for "don't say". Manrope + Inter (Cyrillic + Latin).
+LAYOUT: title band with picture and script switch, contents row, inbound/outbound flows, FAQ, sample dialogues, rules.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0e1a2b,#e6ecf5);--mute:light-dark(#546277,#9aa8bd);
+--navy:#0b2545;--line:light-dark(#dfe5ee,#22304a);--zone:light-dark(#f3f6fa,#111b2e);
+--g:light-dark(#0f7a4f,#4cc98f);--gbg:light-dark(#eaf8f1,#0f2a20);--r:light-dark(#b3261e,#ff8a80);--rbg:light-dark(#fdeeee,#2c1517);
+--chip:light-dark(#fff3c4,#3a3110)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin:26px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+header.band{background:var(--navy);color:#fff}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.top h1{flex:1 1 520px}
+.lang{display:flex;background:rgba(255,255,255,.1);border-radius:999px;padding:4px;flex:none}
+.lang button{font:600 15px Inter;border:0;background:none;color:#c9d6ea;padding:10px 16px;border-radius:999px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.lang button:focus-visible{outline:2px solid #7fb8ff;outline-offset:2px}
+header p{color:#c9d6ea;font-size:17px;margin-top:14px}
+.meta{font-size:14px;color:#9fb3d1;margin-top:18px}
+.queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:34px}
+.step{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:16px}
+.step b{display:block;font-family:Manrope;font-size:20px;color:#fff}
+.step span{font-size:14px;color:#c9d6ea}
+.step.hot{background:#fff}.step.hot b{color:var(--navy)}.step.hot span{color:#33445e}
+.dots{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}.dots i{width:12px;height:12px;border-radius:50%;background:#7fb8ff}
+.step.hot .dots i{background:#0f7a4f}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav a{padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;background:var(--zone)}
+nav a:hover,nav a:focus-visible{background:var(--navy);color:#fff;outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+section{border-bottom:1px solid var(--line)}
+.lead{font-size:17px}
+.box{background:var(--zone);border-radius:14px;padding:18px 20px;margin:14px 0}
+.box.warn{background:var(--rbg)}.box.ok{background:var(--gbg)}
+ul{padding-left:20px;margin:6px 0 12px}li{margin:4px 0;max-width:72ch}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:start;padding:12px;font-family:Manrope;font-weight:700}
+td{border:1px solid var(--line);padding:12px;vertical-align:top}
+td.no{background:var(--rbg);color:var(--r);font-weight:600}
+td.yes{background:var(--gbg);color:var(--g);font-weight:600}
+.flow{display:grid;gap:12px}
+.fstep{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;border:1px solid var(--line);border-radius:14px;padding:18px}
+.fstep h3{margin:0;font-size:17px}.fstep .t{font-size:13px;color:var(--mute);margin-top:4px}
+.say{display:block;background:var(--gbg);border-radius:10px;padding:12px 14px;margin:8px 0;font-size:16px}
+.say.alt{background:var(--zone)}
+.ph{background:var(--chip);border-radius:6px;padding:0 6px;font-weight:600;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--zone);color:var(--mute);margin-bottom:10px}
+details{border:1px solid var(--line);border-radius:12px;margin:10px 0}
+summary{cursor:pointer;padding:16px 18px;font-weight:600;font-family:Manrope;font-size:17px;list-style:none;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-block;width:22px;color:var(--g);font-weight:800}
+details[open] summary::before{content:"–"}
+details>div{padding:0 18px 16px 40px}
+.note{font-size:14px;color:var(--mute)}
+.case{border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+.case h3{margin-top:0}
+.d{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 14px;margin:6px 0}
+.d .w{font-size:13px;font-weight:600;color:var(--mute);padding-top:12px}
+.d .w.op{color:var(--g)}
+.d .m{padding:10px 14px;border-radius:10px;background:var(--zone)}
+.d .m.op{background:var(--gbg)}
+.copy{font:600 14px Inter;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;margin-top:10px}
+.copy:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:700px){.queue{grid-template-columns:repeat(2,minmax(0,1fr))}.fstep{grid-template-columns:1fr;gap:6px}.grid2{grid-template-columns:1fr}.d{grid-template-columns:1fr}.d .w{padding-top:6px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:6px 8px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <div class="top">
+    <h1>Муддати тугаган инвестициялар: чиқиш аризаси бўйича суҳбат скрипти</h1>
+    <div class="lang" role="group" aria-label="Ёзув">
+      <button type="button" data-lang="cyr" aria-pressed="true">Кирилл</button>
+      <button type="button" data-lang="lat" aria-pressed="false">Lotin</button>
+    </div>
+  </div>
+  <p>Мақсад битта: инвестор суҳбатдан аризаси қабул қилинганини, нега вақт кетаётганини ва тўлов қандай тартибда ўтаётганини аниқ билиб чиқсин. Ваъда эмас, тушунарли тартиб.</p>
+  <div class="queue" aria-label="Навбат қандай пайдо бўлди">
+    <div class="step"><b>Ноябрь 2025</b><span>13 ойлик тарифга кирган инвесторлар сони йилнинг энг юқориси бўлди</span><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="step"><b>13 ой</b><span>Шартномалар бир хил муддатда, параллел ишлади</span><div class="dots"><i></i><i></i><i></i></div></div>
+    <div class="step hot"><b>Декабрь 2026</b><span>Кўп шартноманинг муддати бир вақтда тугади, аризалар бир пайтда тушди</span><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="step"><b>Навбат</b><span>Тўловлар ариза берилган сана тартибида, навбат билан ўтказиляпти</span><div class="dots"><i></i><i></i><i></i><i></i></div></div>
+  </div>
+  <div class="meta">Колл-марказ операторлари учун · Кирувчи ва чиқувчи қўнғироқлар · IMAN 2.0 луғатига мос</div>
+</div></header>
+
+<nav class="scroll" aria-label="Мундарижа">
+  <a href="#context">1. Вазият</a><a href="#vocab">2. Луғат</a><a href="#inbound">3. Кирувчи қўнғироқ</a><a href="#outbound">4. Чиқувчи қўнғироқ</a><a href="#faq">5. FAQ</a><a href="#samples">6. Намуна жавоблар</a><a href="#rules">7. Оператор қоидалари</a>
+</nav>
+
+<section class="band" id="context"><div class="wrap">
+  <h2>1. Вазият: оператор нимани билиши керак</h2>
+  <p class="lead">Кечикиш муаммо эмас, вақтинчалик зичлик. Ўтган йил ноябрда 13 ойлик тарифга кирганлар кўп бўлди, уларнинг муддати шу ой бир вақтда тугаяпти. Шунинг учун чиқишга аризалар одатдагидан кўп тушди ва тўловлар навбат билан, ариза берилган сана тартибида ўтказиляпти.</p>
+  <div class="grid2">
+    <div class="box ok"><b>Ҳар суҳбатда айтиладиган уч гап</b>
+      <ul><li>Аризангиз қабул қилинган ва навбатда турибди</li><li>Сабаби: бир вақтда муддати тугаган шартномалар сони кўп</li><li>Тартиб ҳамма учун бир хил: ариза берилган сана бўйича, тўлов ўтганда SMS келади</li></ul></div>
+    <div class="box warn"><b>Айтилмайди</b>
+      <ul><li>Аниқ кун, сана ёки «шу ҳафта ичида» каби муддат</li><li>Навбатдаги ўрин рақами («сиз 120-ўриндасиз»)</li><li>Бошқа инвесторлар исмлари, суммалари, тўловлари</li><li>«Хавотир олманг», «ҳеч қандай муаммо йўқ» каби бўш тасалли</li></ul></div>
+  </div>
+  <p class="note">Нега сана айтилмайди: навбат ҳар куни ҳаракатланади. Айтилган сана бир кун сурилса ҳам, инвестор буни ваъда бузилиши деб қабул қилади ва ишонч икки баравар тез йўқолади.</p>
+</div></section>
+
+<section class="band" id="vocab"><div class="wrap">
+  <h2>2. Луғат: эски ибора ўрнига нима деймиз</h2>
+  <p>Ҳар бир эски ибора инвесторда ўзига хос шубҳа уйғотади. Ўнг устундаги иборалар фактга таянади ва текшириш мумкин.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Тақиқланган ибора</th><th>Қандай шубҳа уйғотади</th><th>Ўрнига айтамиз</th></tr></thead>
+    <tbody>
+      <tr><td class="no">«Хавотир олманг, ҳаммаси яхши»</td><td>«Демак, хавотирга сабаб бор»</td><td class="yes">«Аризангиз қабул қилинган, мана унинг рақами ва санаси»</td></tr>
+      <tr><td class="no">«Пулингиз 15-куни тушади»</td><td>Сана сурилса, ваъда бузилгандек туюлади</td><td class="yes">«Тўловлар ариза санаси бўйича ҳар куни ўтяпти, сизники ўтганда SMS келади»</td></tr>
+      <tr><td class="no">«Сиз навбатда 120-ўриндасиз»</td><td>Рақам секин камайса, ваҳима бошланади</td><td class="yes">«Аризангиз рўйхатда, ўз санаси бўйича ўз ўрнида турибди»</td></tr>
+      <tr><td class="no">«Тўловлар тўхтатилган»</td><td>Пули музлаб қолди деган қўрқув</td><td class="yes">«Тўловлар тўхтамаган, навбат билан давом этяпти»</td></tr>
+      <tr><td class="no">«Ҳамма шундай кутяпти»</td><td>Шахсий муносабат йўқ</td><td class="yes">«Сизнинг аризангизни ҳозир очиб, ўзим текшириб кўрдим»</td></tr>
+      <tr><td class="no">«Бизга туҳмат қилишяпти»</td><td>Жабрдийдалик, ҳимояланиш</td><td class="yes">«Шартномангиз ва аризангиз ҳолатини исталган вақт текшириб беришимиз мумкин»</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="inbound"><div class="wrap">
+  <h2>3. Кирувчи қўнғироқ: инвестор ўзи қўнғироқ қилганда</h2>
+  <span class="tag">5 қадам · 2–4 дақиқа</span>
+  <p>Инвестор кўпинча хавотир ёки жаҳл билан қўнғироқ қилади. Биринчи вазифа: гапини тўлиқ эшитиш ва аризасини дарҳол очиш.</p>
+  <div class="flow">
+    <div class="fstep"><div><h3>Қабул</h3><div class="t">10 сония</div></div><div>
+      <span class="say">IMAN инвесторлар хизмати, <span class="ph">оператор исми</span>. Эшитаман.</span>
+      <span class="say">Ариза рақамингиз ёки рўйхатдан ўтган телефонингизни айтсангиз, ҳозир очиб кўраман.</span>
+    </div></div>
+    <div class="fstep"><div><h3>Тинглаш ва тасдиқлаш</h3><div class="t">30 сония</div></div><div>
+      <p class="note">Инвесторни бўлманг. Гапи тугагач, эшитганингизни қисқа такрорланг.</p>
+      <span class="say"><span class="ph">Исм</span>, тушундим: шартномангиз муддати тугаган, сиз <span class="ph">ариза санаси</span> куни чиқишга ариза бергансиз ва тўлов ҳали тушмаган. Тўғрими?</span>
+    </div></div>
+    <div class="fstep"><div><h3>Сабабни тушунтириш</h3><div class="t">40 сония</div></div><div>
+      <span class="say">Очиқ айтаман, нега вақт кетяпти. Ўтган йил ноябрда 13 ойлик тарифга жуда кўп инвестор кирган эди. Уларнинг ҳаммасининг муддати шу ой бир вақтда тугади ва аризалар ҳам бир пайтда тушди. Шунинг учун тўловлар ариза берилган сана тартибида, навбат билан ўтказиляпти.</span>
+    </div></div>
+    <div class="fstep"><div><h3>Ҳолатни айтиш</h3><div class="t">30 сония</div></div><div>
+      <span class="say">Аризангизни текширдим: у қабул қилинган ва навбатда турибди. Тартиб ҳамма учун бир хил, ҳеч кимга имтиёз йўқ. Тўлов ўтиши билан рақамингизга SMS келади.</span>
+    </div></div>
+    <div class="fstep"><div><h3>Якун</h3><div class="t">15 сония</div></div><div>
+      <span class="say">Яна саволингиз бўлса, шу рақамга исталган вақт қўнғироқ қилинг, аризангиз ҳолатини текшириб берамиз. Вақт ажратганингиз учун раҳмат, <span class="ph">Исм</span>.</span>
+      <p class="note">Суҳбатдан кейин CRMга: қўнғироқ сабаби, инвесторнинг кайфияти (тинч / хавотирли / жаҳлдор), берилган жавоб.</p>
+    </div></div>
+  </div>
+</div></section>
+
+<section class="band" id="outbound"><div class="wrap">
+  <h2>4. Чиқувчи қўнғироқ: биз ўзимиз хабар берганда</h2>
+  <span class="tag">5 қадам · 2–3 дақиқа</span>
+  <p>Оддий «ассалому алайкум, безовта қиляпман» билан бошланмайди. Биринчи гапдаёқ инвестор нима учун қўнғироқ қилинганини эшитади.</p>
+  <div class="flow">
+    <div class="fstep"><div><h3>Очилиш</h3><div class="t">15 сония</div></div><div>
+      <span class="say"><span class="ph">Исм</span>, салом! Мен <span class="ph">оператор исми</span>, IMAN инвесторлар хизматиданман. Чиқиш аризангиз бўйича маълумот бериш учун қўнғироқ қиляпман. Икки дақиқангиз бўлса, ҳаммасини очиқ айтиб бераман.</span>
+      <b>Инвестор банд бўлса:</b>
+      <span class="say alt">Тушундим. Сизга қачон қулай, ўша вақтда қайта қўнғироқ қиламан.</span>
+    </div></div>
+    <div class="fstep"><div><h3>Тасдиқлаш</h3><div class="t">20 сония</div></div><div>
+      <span class="say">Сиз <span class="ph">ариза санаси</span> куни шартнома муддати тугагани сабаб чиқишга ариза бергансиз, ариза рақами <span class="ph">№</span>. Тўғрими?</span>
+      <p class="note">Инвестор ўз маълумотини эшитганда хотиржам бўлади: у унутилмаганини кўради.</p>
+    </div></div>
+    <div class="fstep"><div><h3>Сабабни тушунтириш</h3><div class="t">40 сония</div></div><div>
+      <span class="say">Ўзимиз қўнғироқ қилганимизнинг сабаби: тўлов одатдагидан узоқроқ вақт олаётганини сиз биздан эшитишингизни хоҳладик. Ўтган йил ноябрда 13 ойлик тарифга кўп инвестор кирган, уларнинг муддати шу ой бир вақтда тугади. Шу сабаб тўловлар ариза санаси бўйича навбат билан ўтяпти.</span>
+    </div></div>
+    <div class="fstep"><div><h3>Ҳолатни айтиш</h3><div class="t">20 сония</div></div><div>
+      <span class="say">Аризангиз қабул қилинган ва навбатда турибди. Тўловлар ҳар куни давом этяпти, сизники ўтиши билан SMS келади.</span>
+    </div></div>
+    <div class="fstep"><div><h3>Саволлар ва якун</h3><div class="t">30 сония</div></div><div>
+      <span class="say">Шу бўйича саволингиз борми? <span class="note">(жавоб беринг: 5-бўлим)</span></span>
+      <span class="say">Унда келишдик. Савол туғилса, <span class="ph">колл-марказ рақами</span> га қўнғироқ қилинг ёки <span class="ph">Telegram</span> га ариза рақамингиз билан ёзинг. Вақт ажратганингиз учун раҳмат, <span class="ph">Исм</span>.</span>
+    </div></div>
+  </div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap">
+  <h2>5. FAQ: асосий саволлар ва қисқа жавоблар</h2>
+  <p>Жавоб 2–3 гапдан ошмасин. Инвестор бўш қолмасин: ҳар жавоб «аризангиз навбатда, тўлов ўтганда SMS келади» билан ёпилади.</p>
+  <div id="faqList"></div>
+</div></section>
+
+<section class="band" id="samples"><div class="wrap">
+  <h2>6. Намуна жавоблар: вазиятлар бўйича</h2>
+  <p>Оҳанг ҳар доим бир хил: тинч, аниқ, шахсий. Матнни сўзма-сўз ёдламанг, тузилмасини ушланг.</p>
+  <div id="cases"></div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+  <h2>7. Оператор қоидалари</h2>
+  <p>Оператор ҳар қандай саволга ўзи жавоб беради. Жавоб 1-бўлимдаги уч гапга таянади, уни ҳеч ким ўзгартирмайди.</p>
+  <div class="grid2">
+    <div class="box ok"><b>Қилинади</b>
+      <ul><li>Аризани суҳбат бошида очиб, рақами ва санасини айтиш</li><li>Инвесторнинг ҳиссини тан олиш: «кутиш ростдан ҳам ёқимсиз»</li><li>Сабабни бир хил сўзлар билан тушунтириш: ноябрь, 13 ой, бир вақтда</li><li>Ҳар суҳбатни CRMга ёзиш</li></ul></div>
+    <div class="box warn"><b>Қилинмайди</b>
+      <ul><li>Сана, муддат ёки навбатдаги ўрин айтиш</li><li>Бошқа инвесторлар ҳақида гапириш</li><li>Инвестор билан баҳслашиш ёки овоз кўтариш</li><li>«Мен билмайман» деб суҳбатни очиқ қолдириш</li></ul></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Сариқ белгили жойлар CRMдаги маълумот билан тўлдирилади.</div></footer>
+
+<script>
+{
+const P=s=>s.replace(/\[([^\]]+)\]/g,'<span class="ph">$1</span>');
+const faq=[
+["Пулим қачон тушади?","Аризангиз [ариза санаси] куни қабул қилинган ва навбатда турибди. Тўловлар ариза санаси тартибида ҳар куни ўтяпти. Аниқ кун айтиб сизни чалғитмайман: тўлов ўтиши билан SMS келади."],
+["Нега кечикяпти? Муддат тугаган-ку.","Ўтган йил ноябрда 13 ойлик тарифга кўп инвестор кирган, уларнинг муддати шу ой бир вақтда тугади. Аризалар бир пайтда тушгани учун тўловлар навбат билан, ариза санаси тартибида ўтяпти."],
+["Олдин бундай бўлмаган эди, нега энди?","Олдинги ойларда муддати тугайдиганлар сони бир текис эди. Бу сафар ноябрда кирганлар кўп бўлгани учун, муддатлар бир ойга тўпланди. Шу сабаб навбат пайдо бўлди."],
+["Компанияда бирор муаммо борми?","Тўловлар тўхтамаган, ҳар куни навбат билан ўтяпти. Вақт кетаётганининг сабаби битта: бир вақтда тугаган шартномалар сони. Аризангиз ҳолатини исталган пайт текшириб берамиз."],
+["Навбатда нечанчиман?","Навбат ҳар куни ҳаракатланади, рақам айтсам эртага у бошқача бўлади ва сизни чалғитади. Муҳими: аризангиз рўйхатда, ўз санаси бўйича ўз ўрнида турибди."],
+["Аниқ сана айтинг, режам бор.","Режангиз борлигини тушунаман. Шунинг учун ҳам тахминий сана айтмайман: у сурилса, режангиз бузилади. Аниқ биладиганим шу: аризангиз навбатда, тўлов ўтиши билан SMS келади."],
+["Танишим пулини олди, мен ҳали ололмадим. Нега?","Тартиб ҳамма учун бир хил: ариза қайси куни берилган бўлса, шу тартибда. Танишингиз аризани эртароқ берган бўлиши мумкин. Сизнинг аризангиз [ариза санаси] куни қабул қилинган ва ўз ўрнида турибди."],
+["Офисга келсам тезроқ бўладими?","Тартиб офисда ҳам, телефонда ҳам бир хил: ариза санаси бўйича. Ҳужжатларни кўриш учун келишингиз мумкин, лекин навбат ўзгармайди, шунинг учун йўлга вақт сарфлашингиз шарт эмас."],
+["Ҳужжат билан тасдиқлай оласизми?","Ҳа. Аризангиз рақами [№], қабул санаси [ариза санаси]. Хоҳласангиз, шу маълумотни [SMS / Telegram] орқали ёзма юборамиз."]
+];
+document.getElementById('faqList').innerHTML=faq.map(([q,a])=>`<details><summary>${q}</summary><div><span class="say">${P(a)}</span></div></details>`).join('');
+
+const cases=[
+{t:"1. Тинч инвестор: «пулим ҳали тушмади»",d:[
+["И","Салом. Муддатим тугаган эди, ариза ҳам бердим, ҳали пул тушмади."],
+["О","[Исм], тушундим, ҳозир қарайман. Аризангиз [ариза санаси] куни қабул қилинган, рақами [№]. Вақт кетаётганининг сабабини очиқ айтаман: ўтган йил ноябрда 13 ойлик тарифга кўп инвестор кирган, ҳаммасининг муддати шу ой тугади. Тўловларни ариза санаси бўйича навбат билан ўтказяпмиз."],
+["И","Яхши, демак кутаман."],
+["О","Ҳа. Аризангиз навбатда, тўлов ўтиши билан SMS келади. Савол бўлса, шу рақамга исталган вақт қўнғироқ қилинг."]]},
+{t:"2. Хавотирдаги инвестор: «компания ёпилмаяптими?»",d:[
+["И","Очиғини айтинг, компания ёпилмаяптими? Ҳамма гапиряпти."],
+["О","[Исм], саволингизни тушунаман, бундай пайтда бу савол табиий. Фактларни айтай: тўловлар тўхтамаган, ҳар куни навбат билан ўтяпти. Кечикишнинг сабаби битта: бир ойда муддати тугаган шартномалар сони кўп."],
+["И","Гап билан эмас, амалда кўрсатинг."],
+["О","Тўғри талаб. Аризангиз маълумотини ҳозир [SMS / Telegram] га ёзма юбораман: рақами ва қабул санаси. Тўлов ўтганда ҳам SMS келади, бу ўзи энг яхши далил бўлади."]]},
+{t:"3. Аниқ сана талаб қилади",d:[
+["И","Менга аниқ кун айтинг. Тўйга пул керак, режа қилишим керак."],
+["О","[Исм], тушунаман, тўйдек иш режасиз бўлмайди. Шунинг учун ҳам сизга тахминий кун айтмайман: у бир-икки кун сурилса, бутун режангиз бузилади."],
+["И","Унда нима қилай?"],
+["О","Аниқ биладиганим: аризангиз [ариза санаси] куни қабул қилинган, навбат ҳар куни ҳаракатланяпти, тўлов ўтиши билан SMS келади. Ҳолатни истаган куни шу рақамдан текшириб олишингиз мумкин."]]},
+{t:"4. Жаҳлдор инвестор: «судга бераман»",d:[
+["И","Бир ойдан бери кутяпман! Сизлар алдоқчисизлар, ҳаммангизни судга бераман!"],
+["О","[Исм], бир ой кутиш ростдан ҳам узоқ, жаҳлингизни тушунаман. Аризангизни ҳозир очдим: рақами [№], қабул санаси [ариза санаси]. У рўйхатда турибди."],
+["И","Менга рақам эмас, пул керак."],
+["О","Тўғри. Очиқ айтаман: тўловлар тўхтамаган, ариза санаси тартибида ҳар куни ўтяпти. Кечикишга сабаб ноябрда кирганлар кўп бўлгани, ҳаммасининг муддати бир ойда тугади. Ҳуқуқий йўлни танлаш сизнинг ҳаққингиз, лекин аризангиз шундоқ ҳам ўз навбатида ва тўлов ўтганда SMS келади."]]},
+{t:"5. «Танишим олди, мен ололмадим»",d:[
+["И","Қўшнимга пулини беришди, у мендан кейин ариза берган эди!"],
+["О","[Исм], бошқа инвесторларнинг маълумотини айта олмайман, бу уларнинг ҳимояси учун, худди сизнинг маълумотингиз каби. Тартиб ҳамма учун бир: ариза қабул қилинган сана ва вақт."],
+["И","Лекин у мендан кейин берганди."],
+["О","Сизнинг аризангиз [ариза санаси] куни [вақт] да қабул қилинган ва шу тартибда турибди. Қўшнингиз шартномаси бошқа тарифда ёки бошқа санада тугаган бўлиши мумкин. Сизники ўтиши билан SMS келади."]]},
+{t:"6. Чиқувчи қўнғироқда инвестор ҳайрон: «нега қўнғироқ қилдингиз?»",d:[
+["И","Ҳа, эшитаман. Нима бўлди, пулим тушдими?"],
+["О","[Исм], ҳали тушмади, лекин шу ҳақда сизга ўзимиз айтиб қўйишни хоҳладик. Аризангиз [ариза санаси] куни қабул қилинган. Ўтган йил ноябрда 13 ойлик тарифга кўп инвестор кирган, муддатлар бир ойда тугади, шунинг учун тўловлар навбат билан ўтяпти."],
+["И","Демак, кечикади?"],
+["О","Одатдагидан кўпроқ вақт олади, шуни олдиндан билиб туришингизни истадик. Аризангиз навбатда, тўлов ўтиши билан SMS келади. Савол туғилса, [колл-марказ рақами] га қўнғироқ қилинг."]]}
+];
+document.getElementById('cases').innerHTML=cases.map((c,i)=>`<div class="case"><h3>${c.t}</h3>${c.d.map(([w,m])=>`<div class="d"><div class="w ${w==='О'?'op':''}">${w==='О'?'Оператор':'Инвестор'}</div><div class="m ${w==='О'?'op':''}">${P(m)}</div></div>`).join('')}<button class="copy" data-i="${i}">Оператор матнини нусхалаш</button></div>`).join('');
+
+/* Cyrillic -> Uzbek Latin, letter by letter, so the meaning never changes between scripts */
+const M={а:'a',б:'b',в:'v',г:'g',д:'d',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'x',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'ʼ',ь:'',ы:'i',э:'e',ю:'yu',я:'ya',ў:'oʻ',қ:'q',ғ:'gʻ',ҳ:'h'};
+const V='аеёиоуўэюяaeiou';
+const tr=s=>{let o='';for(let i=0;i<s.length;i++){const c=s[i],l=c.toLowerCase();let r;
+  if(l==='е'){const p=(s[i-1]||' ').toLowerCase();r=(/[^\p{L}]/u.test(p)||V.includes(p)||p==='ъ'||p==='ь')?'ye':'e'}
+  else if(l in M)r=M[l];else{o+=c;continue}
+  if(c!==l&&r){const n=s[i+1]||'';r=(n&&n!==n.toLowerCase())?r.toUpperCase():r[0].toUpperCase()+r.slice(1)}
+  o+=r}return o};
+
+const nodes=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('script,style,.lang')?2:1});
+while(w.nextNode())nodes.push([w.currentNode,w.currentNode.nodeValue]);
+const attrs=[...document.querySelectorAll('[aria-label]')].map(e=>[e,e.getAttribute('aria-label')]);
+const T0=document.title;let lang='cyr';
+const setLang=l=>{lang=l;const f=l==='lat'?tr:s=>s;
+  for(const [n,v] of nodes)n.nodeValue=f(v);
+  for(const [e,v] of attrs)e.setAttribute('aria-label',f(v));
+  document.title=f(T0);document.documentElement.lang=l==='lat'?'uz-Latn':'uz-Cyrl';
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  try{localStorage.setItem('scriptLang',l)}catch(_){}};
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.lang)});
+try{if(localStorage.getItem('scriptLang')==='lat')setLang('lat')}catch(_){}
+
+document.getElementById('cases').addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');if(!b)return;
+  let txt=cases[+b.dataset.i].d.filter(x=>x[0]==='О').map(x=>x[1]).join('\n\n');
+  if(lang==='lat')txt=tr(txt);
+  const old=b.textContent;
+  try{await navigator.clipboard.writeText(txt);b.textContent=lang==='lat'?'Nusxalandi':'Нусхаланди'}catch(_){b.textContent=lang==='lat'?'Nusxalab boʻlmadi':'Нусхалаб бўлмади'}
+  setTimeout(()=>b.textContent=old,1800);
+});
+
+const lab=()=>{for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};
+lab();document.querySelector('.lang').addEventListener('click',()=>setTimeout(lab,0));
+}
+</script>
+</body>
+</html>
