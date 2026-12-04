@@ -89,6 +89,23 @@ footer{font-size:14px;color:var(--mute)}
 @media(max-width:700px){.queue{grid-template-columns:repeat(2,minmax(0,1fr))}.fstep{grid-template-columns:1fr;gap:6px}.grid2{grid-template-columns:1fr}.d{grid-template-columns:1fr}.d .w{padding-top:6px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:6px 8px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}}
 .scroll{overflow-x:auto}.scroll a{flex:none}
+.pdf{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pdf a{color:#fff;text-decoration:none;font-weight:600;font-size:14px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center}
+.pdf a:hover,.pdf a:focus-visible{background:#fff;color:var(--navy);outline:none}
+@page{size:A4;margin:12mm}
+@media print{
+:root{color-scheme:light}
+body{font-size:12.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lang,.pdf,nav.scroll,.copy{display:none!important}
+.band{padding:14px 0}
+h1{font-size:26px}h2{font-size:20px}
+.fstep,.case,tr,.box,details{break-inside:avoid}
+h2,h3{break-after:avoid}
+section{break-before:auto}
+#faq,#samples{break-before:page}
+summary::before{content:""}
+details>div{padding-left:18px}
+}
 </style>
 </head>
 <body>
@@ -108,6 +125,7 @@ footer{font-size:14px;color:var(--mute)}
     <div class="step hot"><b>Декабрь 2026</b><span>Муддатлар бир ойга тўғри келиб қолди, аризалар ҳам бирданига тушди</span><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
     <div class="step"><b>Навбат</b><span>Тўловлар муддати тугаган сана бўйича, навбат билан чиқяпти</span><div class="dots"><i></i><i></i><i></i><i></i></div></div>
   </div>
+  <div class="pdf"><a href="IMAN-skript-kirill.pdf">PDF юклаб олиш (кирилл)</a><a href="IMAN-skript-lotin.pdf">PDF юклаб олиш (лотин)</a></div>
   <div class="meta">IMAN · Мижозлар билан ишлаш бўлими</div>
 </div></header>
 
@@ -345,6 +363,9 @@ const setLang=l=>{lang=l;const f=l==='lat'?tr:s=>s;
   lab();try{localStorage.setItem('scriptLang',l)}catch(_){}};
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.lang)});
 lab();try{if(localStorage.getItem('scriptLang')==='lat')setLang('lat')}catch(_){}
+const openAll=()=>document.querySelectorAll('details').forEach(d=>d.open=true);
+addEventListener('beforeprint',openAll);
+if(location.hash==='#pdf-lotin'||location.hash==='#pdf-kirill'){openAll();setLang(location.hash==='#pdf-lotin'?'lat':'cyr')}
 
 document.getElementById('cases').addEventListener('click',async e=>{
   const b=e.target.closest('.copy');if(!b)return;
